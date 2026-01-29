@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+<style>
+body{font-family:Arial;background:#f4f4f4;padding:20px}
+input{padding:8px;margin:5px}
+button{padding:8px;background:black;color:white;border:none;border-radius:8px;margin:5px}
+.card{background:#fff;padding:10px;margin:10px;border-radius:10px}
+img{width:80px;height:80px;object-fit:cover}
+</style>
+</head>
+<body>
+
+<h2>Admin Dashboard</h2>
+
+<input id="name" placeholder="Product name">
+<input id="price" placeholder="Price">
+<input id="link" placeholder="Buy link">
+<input type="file" id="image">
+<button onclick="add()">Add / Update</button>
+
+<div id="list"></div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")||"[]");
+let editIndex = null;
+
+function add(){
+ const file = image.files[0];
+ if(!file) return alert("Select image");
+ const reader = new FileReader();
+ reader.onload = ()=>{
+  const img = reader.result;
+  const item = {name:name.value,price:price.value,link:link.value,image:img};
+  if(editIndex!==null){
+    products[editIndex]=item;
+    editIndex=null;
+  } else {
+    products.push(item);
+  }
+  localStorage.setItem("products",JSON.stringify(products));
+  name.value=price.value=link.value="";
+  show();
+ };
+ reader.readAsDataURL(file);
+}
+
+function del(i){
+ products.splice(i,1);
+ localStorage.setItem("products",JSON.stringify(products));
+ show();
+}
+
+function edit(i){
+ const p=products[i];
+ name.value=p.name;
+ price.value=p.price;
+ link.value=p.link;
+ editIndex=i;
+}
+
+function show(){
+ const d=document.getElementById("list");
+ d.innerHTML="";
+ products.forEach((p,i)=>{
+  d.innerHTML+=`
+   <div class='card'>
+     <img src='${p.image}'>
+     <b>${p.name}</b> - ${p.price}<br>
+     <button onclick='edit(${i})'>Edit</button>
+     <button onclick='del(${i})'>Delete</button>
+   </div>`;
+ });
+}
+show();
+</script>
+</body>
+</html>
